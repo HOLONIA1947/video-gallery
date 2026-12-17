@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>גלריית וידאו – הפועל חולון</title>
+<style>
+  @font-face{font-family:"Almoni";font-weight:400;font-style:normal;font-display:swap;
+    src:url("https://static.parastorage.com/fonts/v2/76d80fe4-b79d-4bef-a3db-00137d89108f/v1/almoni-dl-aaa-400.woff2") format("woff2")}
+  @font-face{font-family:"Almoni";font-weight:700;font-style:normal;font-display:swap;
+    src:url("https://static.parastorage.com/fonts/v2/70866fe5-6b83-4766-9492-72b6a07a286c/v1/almoni-dl-aaa-700.woff2") format("woff2")}
+
+  /* ===== צבעים – אפשר לשנות כאן ===== */
+  :root{
+    --bg:#ffffff;            /* רקע הגלריה */
+    --purple:#4a1260;        /* סגול חולון – כותרות ותאריכים */
+    --dark:#2b0a38;          /* משולש ה-Play */
+    --card:#f5f3f7;          /* רקע הטור */
+    --line:#e4dfe8;
+    --text:#1d1023;
+    --muted:#5f5566;
+    --accent:#ffc72c;        /* צהוב חולון */
+    --hover:#ece7f0;
+    --list-width:340px;      /* רוחב הטור הימני */
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:transparent;font-family:"Almoni","Heebo",Arial,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+
+  .gallery{
+    display:grid;
+    grid-template-columns:var(--list-width) 1fr;   /* ב-RTL העמודה הראשונה = ימין */
+    gap:16px;
+    padding:16px;
+    border-radius:14px;
+    background:var(--bg);border:1px solid var(--line);
+  }
+
+  /* ---------- הטור (ימין) ---------- */
+  .list-wrap{position:relative;min-height:260px}
+  .list{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;
+    background:var(--card);border-radius:10px;overflow:hidden;
+  }
+  .list-head{color:var(--purple);
+    font-weight:700;font-size:20px;letter-spacing:.5px;
+    padding:12px 14px;border-bottom:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:baseline;
+  }
+  .list-head small{font-weight:400;font-size:14px;color:var(--muted)}
+  .items{overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:var(--accent) transparent}
+  .items::-webkit-scrollbar{width:6px}
+  .items::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px}
+
+  .item{
+    display:flex;gap:10px;align-items:flex-start;width:100%;
+    padding:10px 12px;border:0;background:none;color:inherit;font:inherit;
+    text-align:right;cursor:pointer;border-bottom:1px solid var(--line);
+    transition:background .15s;
+  }
+  .item:hover{background:var(--hover)}
+  .item.active{background:#fff6d9;box-shadow:inset -4px 0 0 var(--accent)}
+
+  .thumb{position:relative;flex:0 0 128px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#000}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .play{
+    position:absolute;bottom:6px;right:6px;width:26px;height:26px;border-radius:50%;
+    background:var(--accent);display:grid;place-items:center;
+  }
+  .thumb .play::before{content:"";border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent var(--dark);margin-left:2px}
+  .thumb .now{
+    position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;
+    align-items:center;justify-content:center;font-weight:700;font-size:15px;color:var(--accent);
+  }
+  .item.active .now{display:flex}
+  .item.active .play{display:none}
+
+  .item-title{font-weight:700;font-size:16px;line-height:1.2;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .item-date{font-size:13px;color:var(--muted);margin-top:4px}
+
+  /* ---------- הנגן (מרכז / שמאל) ---------- */
+  .main{min-width:0}
+  .player{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
+  .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .poster{position:absolute;inset:0;border:0;padding:0;cursor:pointer;background:#000}
+  .poster img{width:100%;height:100%;object-fit:cover;display:block;opacity:.9;transition:opacity .2s}
+  .poster:hover img{opacity:1}
+  .poster .big-play{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:78px;height:78px;border-radius:50%;background:var(--accent);
+    display:grid;place-items:center;box-shadow:0 6px 24px rgba(0,0,0,.45);transition:transform .2s;
+  }
+  .poster:hover .big-play{transform:translate(-50%,-50%) scale(1.08)}
+  .poster .big-play::before{content:"";border-style:solid;border-width:16px 0 16px 26px;border-color:transparent transparent transparent var(--dark);margin-left:6px}
+
+  .info{padding:14px 4px 4px}
+  .info h3{color:var(--purple);font-weight:700;font-size:24px;line-height:1.2}
+  .info .date{font-size:14px;color:var(--purple);font-weight:700;margin-top:4px}
+  .info p{font-size:16px;line-height:1.45;color:var(--muted);margin-top:8px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+  /* כותרות באנגלית: סימני פיסוק במקום הנכון */
+  .item-title,.info h3,.info p{unicode-bidi:plaintext;text-align:right}
+
+  /* ---------- מובייל: הנגן למעלה, הטור מתחת ---------- */
+  @media (max-width:700px){
+    .gallery{grid-template-columns:1fr;padding:10px;gap:10px}
+    .main{order:-1}
+    .list-wrap{min-height:0}
+    .list{position:static;max-height:360px}
+    .thumb{flex-basis:112px}
+    .info h3{font-size:20px}
+  }
+</style>
+</head>
+<body>
+
+<div class="gallery">
+  <aside class="list-wrap">
+    <div class="list">
+      <div class="list-head">פלייליסט <small id="count"></small></div>
+      <div class="items" id="items"></div>
+    </div>
+  </aside>
+
+  <section class="main">
+    <div class="player" id="player"></div>
+    <div class="info">
+      <h3 id="title"></h3>
+      <div class="date" id="date"></div>
+      <p id="desc"></p>
+    </div>
+  </section>
+</div>
+
+<script>
+/* =====================================================================
+   רשימת הסרטונים – זה החלק היחיד שצריך לערוך.
+   הסדר כאן = הסדר בטור. הראשון ברשימה נטען כסרטון הראשי.
+   link  – קישור מיוטיוב (כל צורה: watch?v= / youtu.be / shorts) או רק ה-ID
+   title – כותרת שתופיע באתר
+   date  – תאריך בפורמט YYYY-MM-DD
+   desc  – תיאור קצר (לא חובה)
+   ===================================================================== */
+const VIDEOS = [
+  { link:"https://www.youtube.com/watch?v=IWNQP5PbNlM",
+    title:"Highlights From Mike Davis Jr 7-3-pointer Game", date:"2025-03-30", desc:"" },
+  { link:"https://www.youtube.com/watch?v=ib9DoV70_0o",
+    title:"Hapoel Netanel Holon Highlights vs. Hapoel Be'er Sheva/Dimona", date:"2025-03-04",
+    desc:"Hapoel Netanel Holon Highlights vs. Hapoel Be'er Sheva/Dimona, 03/03/2025" },
+  { link:"https://www.youtube.com/watch?v=iL7X0H9j5jA",
+    title:"Hapoel Holon Highlights vs. Hapoel Be'er Sheva/Dimona", date:"2024-12-12",
+    desc:"Hapoel Holon Highlights vs. Hapoel Be'er Sheva/Dimona, 12/11/2024" },
+  { link:"https://www.youtube.com/watch?v=uYdO70Xww7w",
+    title:"Hapoel Holon Highlights vs. Ironi Kiryat Ata", date:"2025-01-05",
+    desc:"Hapoel Netanel Holon Highlights vs. Ironi Kiryat Ata, 01/04/2025" },
+  { link:"https://www.youtube.com/watch?v=8aJsbnF1nQk",
+    title:"Hapoel Holon vs. Maccabi Tel Aviv - Game Highlights", date:"2024-02-04",
+    desc:"Watch the game Highlights of Hapoel Holon vs. Maccabi Tel Aviv - 3.2.2024" },
+];
+
+/* ===================================================================== */
+
+function videoId(link){
+  const m = String(link).match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);
+  return m ? m[1] : String(link).trim();
+}
+function fmtDate(d){
+  if(!d) return "";
+  const [y,m,day] = d.split("-");
+  return `${+day}.${+m}.${y}`;
+}
+function thumb(id, size){ return `https://i.ytimg.com/vi/${id}/${size||"hqdefault"}.jpg`; }
+
+const list = VIDEOS.map(v => ({...v, id: videoId(v.link)}));
+const $items = document.getElementById("items");
+const $player = document.getElementById("player");
+let current = -1;
+
+function select(i, autoplay){
+  const v = list[i]; if(!v) return;
+  current = i;
+  if(autoplay){
+    $player.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&modestbranding=1&playsinline=1"
+      title="${v.title.replace(/"/g,"&quot;")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  } else {
+    // תמונה + כפתור Play – הנגן של יוטיוב נטען רק בלחיצה (עמוד מהיר יותר)
+    $player.innerHTML = `<button class="poster" aria-label="נגן: ${v.title}">
+      <img src="${thumb(v.id,"maxresdefault")}" onerror="this.onerror=null;this.src='${thumb(v.id)}'" alt="">
+      <span class="big-play"></span></button>`;
+    $player.querySelector(".poster").onclick = () => select(i, true);
+  }
+  document.getElementById("title").textContent = v.title;
+  document.getElementById("date").textContent  = fmtDate(v.date);
+  document.getElementById("desc").textContent  = v.desc || "";
+  [...$items.children].forEach((el,k) => el.classList.toggle("active", k===i));
+}
+
+$items.innerHTML = list.map((v,i) => `
+  <button class="item" data-i="${i}">
+    <span class="thumb"><img src="${thumb(v.id,"mqdefault")}" alt="" loading="lazy"><span class="play"></span><span class="now">מתנגן עכשיו</span></span>
+    <span><span class="item-title"></span><span class="item-date">${fmtDate(v.date)}</span></span>
+  </button>`).join("");
+[...$items.children].forEach((el,i) => {
+  el.querySelector(".item-title").textContent = list[i].title;
+  el.onclick = () => { select(i, true); if(window.innerWidth<=700) $player.scrollIntoView({behavior:"smooth"}); };
+});
+document.getElementById("count").textContent = `${list.length} סרטונים`;
+
+select(0, false);
+</script>
+</body>
+</html>

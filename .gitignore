@@ -1,0 +1,4 @@
+# Only the live gallery goes to GitHub. Everything else stays local.
+*
+!.gitignore
+!video-gallery.html
