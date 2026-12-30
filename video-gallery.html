@@ -143,10 +143,12 @@
    title – כותרת שתופיע באתר
    date  – תאריך בפורמט YYYY-MM-DD
    desc  – תיאור קצר (לא חובה)
+   thumb – תמונה משלנו מתיקיית thumbs (לא חובה; בלעדיה מוצגת התמונה מיוטיוב)
    ===================================================================== */
 const VIDEOS = [
   { link:"https://www.youtube.com/watch?v=N7z8FJumB-k",
-    title:"Highlights From Adama Sanogo 22-Point Game", date:"2026-12-28", desc:"" },
+    title:"Highlights From Adama Sanogo 22-Point Game", date:"2026-12-28", desc:"",
+    thumb:"thumbs/N7z8FJumB-k.jpg" },
   { link:"https://www.youtube.com/watch?v=BRZp5p5tNZg",
     title:"Game Highlights: CHOLET vs. HAPOEL HOLON 23.12.26", date:"2026-12-23", desc:"" },
   { link:"https://www.youtube.com/watch?v=IWNQP5PbNlM",
@@ -186,7 +188,7 @@ function select(i, autoplay){
   } else {
     // תמונה + כפתור Play – הנגן של יוטיוב נטען רק בלחיצה (עמוד מהיר יותר)
     $player.innerHTML = `<button class="poster" aria-label="נגן: ${v.title}">
-      <img src="${thumb(v.id,"maxresdefault")}" onerror="this.onerror=null;this.src='${thumb(v.id)}'" alt="">
+      <img src="${v.thumb || thumb(v.id,"maxresdefault")}" onerror="this.onerror=null;this.src='${thumb(v.id)}'" alt="">
       <span class="big-play"></span></button>`;
     $player.querySelector(".poster").onclick = () => select(i, true);
   }
@@ -198,7 +200,7 @@ function select(i, autoplay){
 
 $items.innerHTML = list.map((v,i) => `
   <button class="item" data-i="${i}">
-    <span class="thumb"><img src="${thumb(v.id,"mqdefault")}" alt="" loading="lazy"><span class="play"></span><span class="now">מתנגן עכשיו</span></span>
+    <span class="thumb"><img src="${v.thumb || thumb(v.id,"mqdefault")}" onerror="this.onerror=null;this.src='${thumb(v.id,"mqdefault")}'" alt="" loading="lazy"><span class="play"></span><span class="now">מתנגן עכשיו</span></span>
     <span><span class="item-title"></span><span class="item-date">${fmtDate(v.date)}</span></span>
   </button>`).join("");
 [...$items.children].forEach((el,i) => {
